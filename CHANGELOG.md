@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.6] - 2027-01-01
+
 ### Added
 - `SynheartAuth.setExternalDeviceIdSource`: `signRequest`, `isRegistered` and
   `getDeviceId` can use the device identity synheart-core-runtime registered.
