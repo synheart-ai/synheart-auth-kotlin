@@ -84,6 +84,7 @@ val headers = SynheartAuth.shared.signRequest(
 | `registerDevice(appId)` | Register device with auth service. Returns `RegistrationResult` with `status` ∈ `{SUCCESS, FAILED, ALREADY_REGISTERED}` — idempotent on retry. Suspend function. |
 | `signRequest(...)` | Sign an HTTP request. Returns `SignedHeaders`. |
 | `getDeviceId(appId)` | Get the device ID, or null if not registered. |
+| `setExternalDeviceIdSource(source)` | Sign with the device identity synheart-core-runtime registered, when there is one. |
 | `rotateKey(appId)` | Rotate the device key. Old key signs new key. Suspend function. |
 | `resetDeviceIdentity(appId)` | Delete all local auth state. |
 | `correctClockSkew(serverTimestamp)` | Correct clock offset using server timestamp. |
