@@ -20,11 +20,22 @@ class RequestSigner(
     ): SignedHeaders {
         val deviceId = storage.loadDeviceId(appId)
             ?: throw SynheartAuthError.NotRegistered()
+        return sign(appId, deviceId, keyId = appId, method, path, bodyBytes)
+    }
 
+    /** Sign as [deviceId] with the key stored under [keyId]. */
+    internal fun sign(
+        appId: String,
+        deviceId: String,
+        keyId: String,
+        method: String,
+        path: String,
+        bodyBytes: ByteArray?,
+    ): SignedHeaders {
         val timestamp = clockSkewTracker.correctedTimestamp()
         val nonce = UUID.randomUUID().toString()
         val message = buildMessage(method, path, timestamp, bodyBytes)
-        val signatureBytes = keyManager.sign(message, appId)
+        val signatureBytes = keyManager.sign(message, keyId)
         val signature = Base64.getEncoder().encodeToString(signatureBytes)
 
         return SignedHeaders(

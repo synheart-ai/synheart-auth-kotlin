@@ -2,7 +2,7 @@
 
 # SynheartAuth (Kotlin)
 
-[![Version](https://img.shields.io/badge/version-0.1.5-blue.svg)](https://github.com/synheart-ai/synheart-auth-kotlin)
+[![Version](https://img.shields.io/badge/version-0.1.6-blue.svg)](https://github.com/synheart-ai/synheart-auth-kotlin)
 [![Kotlin](https://img.shields.io/badge/kotlin-2.1-purple.svg)](https://kotlinlang.org)
 [![License](https://img.shields.io/badge/license-Apache%202.0-green.svg)](LICENSE)
 
@@ -30,7 +30,7 @@ Add to your `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("ai.synheart:synheart-auth:0.1.5")
+    implementation("ai.synheart:synheart-auth:0.1.6")
 }
 ```
 
@@ -84,6 +84,7 @@ val headers = SynheartAuth.shared.signRequest(
 | `registerDevice(appId)` | Register device with auth service. Returns `RegistrationResult` with `status` ∈ `{SUCCESS, FAILED, ALREADY_REGISTERED}` — idempotent on retry. Suspend function. |
 | `signRequest(...)` | Sign an HTTP request. Returns `SignedHeaders`. |
 | `getDeviceId(appId)` | Get the device ID, or null if not registered. |
+| `setExternalDeviceIdSource(source)` | Sign with the device identity synheart-core-runtime registered, when there is one. |
 | `rotateKey(appId)` | Rotate the device key. Old key signs new key. Suspend function. |
 | `resetDeviceIdentity(appId)` | Delete all local auth state. |
 | `correctClockSkew(serverTimestamp)` | Correct clock offset using server timestamp. |

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.6] - 2027-01-01
+
+### Added
+- `SynheartAuth.setExternalDeviceIdSource`: `signRequest`, `isRegistered` and
+  `getDeviceId` can use the device identity synheart-core-runtime registered.
+  They only knew the one this SDK registers itself, so with a runtime-registered
+  device `signRequest` threw `NotRegistered`. Without a source, or when the
+  identity's key is missing, behaviour is unchanged.
+
 ## [0.1.5] - 2026-10-15
 
 ### Fixed

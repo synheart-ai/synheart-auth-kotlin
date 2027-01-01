@@ -173,6 +173,7 @@ class SynheartAuth private constructor(
     @Volatile private var _requestSigner: RequestSigner = requestSigner
 
     private var attestationProvider: AttestationProvider = NoOpAttestationProvider()
+    @Volatile private var externalDeviceId: ((appId: String) -> String?)? = null
 
     @Synchronized
     private fun replaceInternals(
@@ -220,13 +221,42 @@ class SynheartAuth private constructor(
     }
 
     /**
+     * Use a device identity that was registered outside this SDK, by
+     * synheart-core-runtime.
+     *
+     * [source] returns the `device_id` the runtime registered for an app id, or
+     * `null`. Its key must be in this SDK's key manager under that `device_id`.
+     * While both exist, [signRequest], [isRegistered] and [getDeviceId] use that
+     * identity; otherwise they use the one [registerDevice] made here.
+     * [rotateKey] and [resetDeviceIdentity] only ever touch the latter.
+     *
+     * [source] runs on every such call and may read secure storage, so call
+     * them off the main thread. Pass `null` to remove it.
+     */
+    fun setExternalDeviceIdSource(source: ((appId: String) -> String?)?) {
+        externalDeviceId = source
+    }
+
+    /** The external identity for [appId], only when its key is there to sign with. */
+    private fun usableExternalDeviceId(appId: String): String? {
+        val source = externalDeviceId ?: return null
+        return try {
+            source(appId)?.trim()?.ifEmpty { null }?.takeIf { _keyManager.hasKey(it) }
+        } catch (e: Exception) {
+            AuthLogger.info("SynheartAuth", "External device identity unavailable: ${e.message}")
+            null
+        }
+    }
+
+    /**
      * True when registration state says REGISTERED *and* the signing key is
      * present. With persistent storage the two can disagree (Keystore cleared,
      * key invalidated, state restored onto another device); a device without
      * its key cannot sign and is not registered in any useful sense.
      */
     fun isRegistered(appId: String): Boolean =
-        _storage.loadState(appId) == DeviceAuthState.REGISTERED && _keyManager.hasKey(appId)
+        usableExternalDeviceId(appId) != null ||
+            (_storage.loadState(appId) == DeviceAuthState.REGISTERED && _keyManager.hasKey(appId))
 
     suspend fun registerDevice(appId: String): RegistrationResult {
         val reg = registrar ?: throw SynheartAuthError.NotConfigured()
@@ -239,10 +269,13 @@ class SynheartAuth private constructor(
         path: String,
         bodyBytes: ByteArray? = null
     ): SignedHeaders {
-        return _requestSigner.sign(appId, method, path, bodyBytes)
+        val external = usableExternalDeviceId(appId)
+            ?: return _requestSigner.sign(appId, method, path, bodyBytes)
+        return _requestSigner.sign(appId, external, keyId = external, method, path, bodyBytes)
     }
 
-    fun getDeviceId(appId: String): String? = _storage.loadDeviceId(appId)
+    fun getDeviceId(appId: String): String? =
+        usableExternalDeviceId(appId) ?: _storage.loadDeviceId(appId)
 
     suspend fun rotateKey(appId: String): RotationResult {
         val reg = registrar ?: throw SynheartAuthError.NotConfigured()

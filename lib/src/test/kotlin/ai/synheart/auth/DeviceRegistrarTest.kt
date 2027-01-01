@@ -11,6 +11,7 @@ import ai.synheart.auth.network.RegisterResponse
 import ai.synheart.auth.network.RotateKeyResponse
 import ai.synheart.auth.registration.DeviceRegistrar
 import ai.synheart.auth.storage.StorageManager
+import java.time.Instant
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.*
@@ -31,7 +32,7 @@ class DeviceRegistrarTest {
         network = MockAuthNetworkClient()
         registrar = DeviceRegistrar(keyManager, storage, network)
 
-        network.challengeResponse = ChallengeResponse("test-challenge-abc", "2026-12-31T23:59:59Z")
+        network.challengeResponse = ChallengeResponse("test-challenge-abc", Instant.now().plusSeconds(90).toString())
         network.registerResponse = RegisterResponse("device-uuid-123", "ok")
     }
 

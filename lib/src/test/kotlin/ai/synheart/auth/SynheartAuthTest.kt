@@ -9,6 +9,7 @@ import ai.synheart.auth.network.MockAuthNetworkClient
 import ai.synheart.auth.network.RegisterResponse
 import ai.synheart.auth.network.RotateKeyResponse
 import ai.synheart.auth.storage.StorageManager
+import java.time.Instant
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
@@ -29,7 +30,7 @@ class SynheartAuthTest {
         network = MockAuthNetworkClient()
         auth = SynheartAuth.createForTesting(keyManager, storage, network)
 
-        network.challengeResponse = ChallengeResponse("challenge-abc", "2026-12-31T23:59:59Z")
+        network.challengeResponse = ChallengeResponse("challenge-abc", Instant.now().plusSeconds(90).toString())
         network.registerResponse = RegisterResponse("device-xyz-789", "ok")
     }
 
